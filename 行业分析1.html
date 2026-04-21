@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Payment 深度研究报告：硅基经济的金融基建</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* <!-- Chosen Palette: Executive Analytics (Deep Slate, Professional Blue, Teal Accents) -->
+        <!-- Application Structure Plan: 
+            The SPA is structured as a comprehensive industry research report, removing any specific company bias.
+            1. Hero/Intro: Defines Agentic Payment as the crucial missing piece for AI autonomy.
+            2. Diachronic Analysis (Timeline): Traces the evolution from "API Key hardcoding" to "Crypto Wallets" and finally "Hybrid Infrastructure".
+            3. Synchronic Analysis (Market Landscape): Categorizes the market into distinct factions (Crypto-Native, Fiat-Bridge, Logic Layer, Hybrid Infra) using a scatter plot and detailed radar comparisons. Treats all players (Lava, Tempo, Clink, Sampiom, Velobase) objectively.
+            4. Intersection & Synthesis: Predicts the future technology stack and value capture in the Agentic Economy.
+            This structure provides a neutral, deep-dive analytical tool for industry researchers and investors.
+        -->
+        <!-- Visualization & Content Choices: 
+            1. Timeline (HTML/CSS/JS): Goal: Show historical context. Justification: Interactive vertical timeline allows deep dives into each era without overwhelming text.
+            2. Market Map (Chart.js Scatter Plot): Goal: Map the industry landscape. Justification: Plots competitors objectively on Web2/Web3 and App/Infra axes.
+            3. Archetype Comparison (Chart.js Radar Chart): Goal: Compare structural advantages/disadvantages. Justification: Evaluates different technical routes (factions) rather than just pitching one company.
+            4. Feature Matrix (HTML Table): Goal: Direct capability comparison across the ecosystem.
+        -->
+        <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+        */
+
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --primary: #0f766e; /* Teal 700 */
+            --primary-hover: #115e59; /* Teal 800 */
+            --accent: #14b8a6; /* Teal 500 */
+            --card-bg: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.7;
+            scroll-behavior: smooth;
+        }
+
+        /* 核心图表容器样式要求 */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 380px;
+            max-height: 450px;
+            background: var(--card-bg);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 420px;
+            }
+        }
+
+        .timeline-item {
+            border-left: 2px solid #e2e8f0;
+            padding-left: 1.5rem;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding-bottom: 1.5rem;
+        }
+        .timeline-item:last-child {
+            padding-bottom: 0;
+            border-left-color: transparent;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -0.4rem;
+            top: 0.25rem;
+            width: 0.75rem;
+            height: 0.75rem;
+            background-color: #cbd5e1;
+            border-radius: 50%;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .timeline-item:hover::before, .timeline-item.active::before {
+            background-color: var(--primary);
+            transform: scale(1.2);
+        }
+        .timeline-item.active {
+            border-left-color: var(--primary);
+        }
+
+        .tab-btn {
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+            background-color: #f0fdfa; /* Teal 50 */
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.125rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md border-b border-slate-200 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="text-2xl">📊</span>
+                    <span class="text-xl font-bold tracking-tight text-teal-800">Agentic Payment Industry Report</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8 text-sm font-medium">
+                    <a href="#intro" class="text-slate-600 hover:text-teal-700 transition">研究概述</a>
+                    <a href="#longitudinal" class="text-slate-600 hover:text-teal-700 transition">纵向演进史</a>
+                    <a href="#cross-sectional" class="text-slate-600 hover:text-teal-700 transition">横向竞争格局</a>
+                    <a href="#synthesis" class="text-slate-600 hover:text-teal-700 transition">终局交汇点</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+
+        <!-- 导言：概念定义 -->
+        <section id="intro" class="scroll-mt-24">
+            <div class="bg-slate-900 rounded-3xl p-8 md:p-16 text-center text-white shadow-xl relative overflow-hidden">
+                <!-- 装饰性背景元素 -->
+                <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 opacity-10">
+                    <div class="absolute -top-24 -right-24 w-96 h-96 bg-teal-500 rounded-full blur-3xl"></div>
+                    <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-blue-500 rounded-full blur-3xl"></div>
+                </div>
+                
+                <div class="relative z-10 max-w-4xl mx-auto">
+                    <h1 class="text-3xl md:text-5xl font-extrabold mb-6 leading-tight tracking-tight">
+                        从智力觉醒到资产赋权：<br><span class="text-teal-400">Agentic Payment</span> 赛道深度解析
+                    </h1>
+                    <p class="text-lg text-slate-300 leading-relaxed text-left mb-8">
+                        随着大语言模型（LLM）向自主智能体（Autonomous Agents）演进，阻碍 AI 在真实世界中实现业务闭环的核心壁垒，已经从“智力瓶颈”转移到了“交易瓶颈”。
+                        <br><br>
+                        当一个 Agent 需要调用外部付费 API、购买服务器算力、或订阅行业数据源时，传统的基于 KYC 的人类金融体系无法为其提供支付通道。<strong>Agentic Payment（代理支付）赛道应运而生</strong>，其本质是为非碳基生命体构建一套原生的金融清结算基础设施。本报告将采用横纵分析法，全景拆解这一正在爆发的“硅基经济”底层基建。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 一、纵向分析（Diachronic / Longitudinal） -->
+        <section id="longitudinal" class="scroll-mt-24">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-slate-900 border-l-4 border-teal-600 pl-4">一、 纵向分析：时间轴上的赛道演进</h2>
+                <p class="mt-4 text-slate-600 pl-5">
+                    回顾过去两年，Agentic Payment 的发展史，是一部 AI 能力边界与人类物理商业规则的碰撞史。我们将其划分为四个关键演进纪元。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+                <!-- 时间线导航 -->
+                <div class="md:col-span-4 bg-white rounded-xl shadow-sm border border-slate-200 p-6 h-fit sticky top-24">
+                    <h3 class="text-lg font-bold text-slate-800 mb-6 border-b pb-3">技术与商业演进纪元</h3>
+                    <div id="timeline-nav" class="space-y-2">
+                        <!-- 由JS动态生成 -->
+                    </div>
+                </div>
+                
+                <!-- 时间线详情内容 -->
+                <div class="md:col-span-8 bg-white rounded-xl shadow-sm border border-slate-200 p-8 min-h-[450px]">
+                    <div id="timeline-content" class="prose prose-slate max-w-none text-slate-700">
+                        <!-- 由JS动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 二、横向分析（Synchronic / Cross-sectional） -->
+        <section id="cross-sectional" class="scroll-mt-24">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-slate-900 border-l-4 border-teal-600 pl-4">二、 横向分析：竞争格局与生态位拆解</h2>
+                <p class="mt-4 text-slate-600 pl-5">
+                    在当前的切面上，赛道内已经分化出截然不同的技术路线和商业模式。各大初创公司基于对“机器经济”的不同理解，占据了各自的生态位。
+                </p>
+            </div>
+
+            <!-- 市场格局映射 (图表) -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8 mb-10">
+                <h3 class="text-xl font-bold text-slate-900 mb-2">市场流派与生态位映射 (Market Landscape)</h3>
+                <p class="text-sm text-slate-500 mb-6">X轴代表资金通道属性（纯加密 vs 强法币），Y轴代表产品层级（应用层功能 vs 基础设施）。</p>
+                <div class="chart-container">
+                    <canvas id="marketScatterChart"></canvas>
+                </div>
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-700">
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                        <strong class="text-teal-700">📌 路线 A：原生派 (Crypto-Native)</strong><br>
+                        以 <strong>Lava</strong> 为代表。坚持无信任、去中心化路线。认为 Agent 就应该用智能合约钱包和加密货币进行结算，彻底绕开传统金融体系。
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                        <strong class="text-teal-700">📌 路线 B：桥接派 (Fiat-Bridge)</strong><br>
+                        以 <strong>Tempo</strong> 和 <strong>Clink</strong> 为代表。务实派，认为当前99%的高价值服务（算力、SaaS）仍由 Web2 公司提供，因此重点通过虚拟信用卡或订阅API，强行帮 AI 打通传统法币支付。
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-100 md:col-span-2">
+                        <strong class="text-teal-700">📌 路线 C：混合基建派 (Hybrid Infrastructure)</strong><br>
+                        以 <strong>Velobase</strong> 等为代表。提供“大一统”的路由层。对开发者提供极简 API，底层自动路由 Web3 微交易或 Web2 法币通道，致力于成为类似 Stripe 的中立中间件。而 <strong>Sampiom</strong> 则更偏向于构建在这之上的“决策逻辑层”。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 深度竞品对比 (Tab页) -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="border-b border-slate-200 bg-slate-50">
+                    <div class="flex overflow-x-auto" id="competitor-tabs">
+                        <!-- 由JS动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="p-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                        <!-- 竞品文字分析 -->
+                        <div id="competitor-details" class="prose prose-slate max-w-none text-slate-700">
+                            <!-- 由JS动态生成 -->
+                        </div>
+                        
+                        <!-- 竞品能力雷达图 -->
+                        <div>
+                            <div class="chart-container h-[380px]">
+                                <canvas id="radarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 核心特性对比矩阵 -->
+            <div class="mt-12 overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                <table class="w-full text-left border-collapse min-w-[800px]">
+                    <thead>
+                        <tr class="bg-teal-900 text-white text-sm tracking-wider">
+                            <th class="p-4 border-b border-teal-800">对比维度</th>
+                            <th class="p-4 border-b border-teal-800">Lava (原生派)</th>
+                            <th class="p-4 border-b border-teal-800">Tempo (桥接派)</th>
+                            <th class="p-4 border-b border-teal-800">Clink (垂直派)</th>
+                            <th class="p-4 border-b border-teal-800">Sampiom (逻辑派)</th>
+                            <th class="p-4 border-b border-teal-800">Velobase (基建派)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-slate-200 text-sm" id="matrix-body">
+                        <!-- 由JS动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 三、横纵交汇与总结 -->
+        <section id="synthesis" class="scroll-mt-24">
+            <div class="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-lg relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-2 h-full bg-teal-600"></div>
+                <h2 class="text-3xl font-bold mb-8 text-slate-900">三、 横纵交汇：Agentic Payment 的终局推演</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div class="space-y-6 text-slate-700 leading-relaxed">
+                        <p>
+                            将时间轴（纵向）的演进与当前生态位（横向）的分布结合来看，我们可以得出关于赛道终局的几个核心判断：
+                        </p>
+                        <div class="bg-slate-50 p-5 rounded-xl border-l-4 border-teal-500">
+                            <h4 class="text-lg font-bold text-slate-900 mb-2">推演一：纯路线的消亡与混合架构（Hybrid）的胜利</h4>
+                            <p class="text-sm">
+                                “完全去中心化的链上交易”与“完全依赖传统银行体系的虚拟卡”都无法单独撑起未来的硅基经济。未来 Agent 之间的 M2M（Machine-to-Machine）高频微交易必定在极低成本的区块链/L2上完成，而当 Agent 需要向人类企业采购服务时，必须通过合规的法币桥梁。<strong>链抽象（Chain Abstraction）+ 法币出入金通道的聚合，是唯一的解法。</strong>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="space-y-6 text-slate-700 leading-relaxed">
+                        <div class="bg-slate-50 p-5 rounded-xl border-l-4 border-blue-500">
+                            <h4 class="text-lg font-bold text-slate-900 mb-2">推演二：价值链的重心将向“路由中间件”转移</h4>
+                            <p class="text-sm">
+                                当下像 Clink 这样解决特定账单管理的工具会率先获得现金流，但长期来看，单点工具面临被底层平台整合的风险。真正能捕获行业最大价值的，是类似 <strong>Velobase</strong> 这样致力于成为统一路由 API 的基础设施，或者是像 <strong>Sampiom</strong> 这样掌握 Agent 消费决策逻辑的“大脑层”。
+                            </p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border-l-4 border-purple-500">
+                            <h4 class="text-lg font-bold text-slate-900 mb-2">推演三：开发者体验 (DX) 决定生死</h4>
+                            <p class="text-sm">
+                                无论是哪种路线，最终的买单者都是 AI 开发者。谁能用一行代码（One-line code）解决 KYC、链上签名、法币兑换等所有复杂流程，谁就能垄断开发者入口。Agentic Payment 赛道最终角逐出的，必然是下一个“Stripe”。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 底部 -->
+    <footer class="bg-slate-900 text-slate-400 py-10 text-center text-sm">
+        <div class="max-w-4xl mx-auto px-4">
+            <p class="mb-2">本报告采用「横纵分析法」构建。纯前端交互架构，数据动态生成。设计以行业客观研究为核心。</p>
+            <p>© 2026 DeepTech Industry Research.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript 逻辑交互 -->
+    <script>
+        // --- 数据存储区 (Data Storage) ---
+        const db = {
+            timeline: [
+                {
+                    id: 'era1',
+                    year: '2022 - 2023 H1',
+                    title: '痛点潜伏期：API密钥的囚徒困境',
+                    summary: 'Agent 概念爆发，但缺乏商业互动能力。',
+                    content: `
+                        <h4 class="text-xl font-bold mb-4 text-slate-900">诞生背景：被锁在沙盒里的智脑</h4>
+                        <p>随着 AutoGPT 和 BabyAGI 的出现，行业意识到大模型不仅可以对话，还可以规划和执行任务。然而，当这些早期 Agent 试图执行涉及真实世界价值交换的任务（如租赁服务器、购买数据库API）时，它们遇到了无法逾越的屏障——身份验证与支付。</p>
+                        <p><strong>初期的妥协：</strong> 开发者被迫将自己的 Stripe API Key 或个人信用卡信息硬编码到 Agent 逻辑中。这种模式导致了灾难性的“幻觉风险”：一旦 Agent 陷入死循环或产生误判，会在短时间内耗尽开发者的资产。</p>
+                        <div class="bg-slate-100 p-4 rounded-lg my-4 border-l-4 border-teal-500 text-sm">
+                            <strong>研究洞察：</strong> 此时的行业环境呼唤一种“能够限制额度、针对特定机器实体进行财务隔离”的基础设施。这是 Agentic Payment 赛道诞生的原始驱动力。
+                        </div>
+                    `
+                },
+                {
+                    id: 'era2',
+                    year: '2023 H2 - 2024 H1',
+                    title: '路线分化：Crypto 作为原生解法',
+                    summary: '智能合约与账户抽象技术成为首选。',
+                    content: `
+                        <h4 class="text-xl font-bold mb-4 text-slate-900">演进节点：无需许可（Permissionless）的金融探索</h4>
+                        <p>由于传统银行体系严格的 KYC（了解你的客户）政策，为一段代码开设银行账户在法律上不可行。因此，区块链技术成为了最自然的避风港。</p>
+                        <p><strong>Lava 等先行者的出现：</strong> 这个阶段，基于 ERC-4337 账户抽象（AA）的智能钱包技术成熟。项目方开始为每一个 Agent 生成独立的加密钱包。通过智能合约，人类可以设定精确的消费逻辑（例如：“允许该 Agent 每天最多消费 5 USDC 用于购买算力”）。</p>
+                        <div class="bg-slate-100 p-4 rounded-lg my-4 border-l-4 border-teal-500 text-sm">
+                            <strong>决策逻辑还原：</strong> 为什么选择 Crypto？当时面对的约束是物理世界合规的高墙。选择 Crypto 是技术上的必然，它解决了 M2M（机器到机器）之间无需信任的微交易结算问题。
+                        </div>
+                    `
+                },
+                {
+                    id: 'era3',
+                    year: '2024 H2',
+                    title: '现实碰撞：法币桥梁与 Web2 融合',
+                    summary: 'Tempo 与 Clink 切入法币 SaaS 支付场景。',
+                    content: `
+                        <h4 class="text-xl font-bold mb-4 text-slate-900">发展脉络：Agent 需要购买一杯星巴克</h4>
+                        <p>纯加密路线很快遇到了商业壁垒。尽管 Agent 内部可以流转虚拟货币，但现实世界中90%的高价值服务（如 AWS、Bloomberg API、甚至为人类点外卖）只接受法币。</p>
+                        <p><strong>桥接层的崛起：</strong> 像 <strong>Tempo</strong> 这样的项目定位为 "Stripe for AI"。它们并不建立新的底层结算网络，而是充当翻译官，通过发放虚拟信用卡（Virtual Cards）的方式，将 Agent 的资金池与传统的 Visa/Mastercard 网络连接起来。同时，<strong>Clink</strong> 专注于解决 SaaS 订阅管理问题，帮 Agent 管理持续性的账单。</p>
+                        <div class="bg-slate-100 p-4 rounded-lg my-4 border-l-4 border-teal-500 text-sm">
+                            <strong>路线反思：</strong> 这一阶段极大地扩展了 Agent 的适用场景，但也引入了传统金融的手续费问题——信用卡网络无法支持一分钱甚至一厘钱的微小高频交易。
+                        </div>
+                    `
+                },
+                {
+                    id: 'era4',
+                    year: '2025 - 至今',
+                    title: '底层重构：混合路由与智能决策层',
+                    summary: 'Velobase 等基础设施型玩家确立生态位。',
+                    content: `
+                        <h4 class="text-xl font-bold mb-4 text-slate-900">当前格局：寻找金融基础设施的最优解</h4>
+                        <p>随着多智能体系统（Multi-Agent Systems）的普及，市场不再满足于单一的钱包或发卡器。赛道开始向更深层的“基础设施（Infrastructure）”和更上层的“决策逻辑（Logic）”演进。</p>
+                        <p>底层方面，如 <strong>Velobase</strong> 开始构建混合路由层（Hybrid Routing Layer）。它们对开发者屏蔽了“到底是走法币还是走区块链”的复杂性，提供统一的极简 API，支持高并发和微交易。上层方面，如 <strong>Sampiom</strong> 开始专注于“AI 的消费大脑”，即如何让模型根据置信度和成本自主决定何时花钱。</p>
+                    `
+                }
+            ],
+            competitors: {
+                lava: {
+                    name: 'Lava',
+                    tag: '原生派',
+                    role: '去中心化 Agent 钱包',
+                    radar: [95, 30, 40, 60, 70], // [Crypto Native, Fiat Integration, Biz Usability, Agent Autonomy, Dev UX]
+                    analysis: `
+                        <h4 class="text-2xl font-bold mb-3 text-slate-900">Lava：原教旨主义的极客钱包</h4>
+                        <p><strong>生态位：</strong>坚定深耕 Web3，为 Agent 提供自托管（Self-custody）钱包。</p>
+                        <p><strong>核心优势：</strong>在完全去中心化的环境中，它能实现机器间零摩擦、无许可的价值交换。安全性由底层智能合约保障，不需要信任中心化机构。</p>
+                        <p><strong>明显短板：</strong>破圈困难。面对需要购买传统 Web2 服务的企业级开发者，Lava 纯链上的属性带来了极高的财务合规障碍和使用门槛。</p>
+                        <p><strong>用户评价画像：</strong>“概念极其优雅，但在我试图让 AI 帮我付 OpenAI 账单时，它帮不上忙。”</p>
+                    `
+                },
+                tempo: {
+                    name: 'Tempo',
+                    tag: '桥接派',
+                    role: 'Stripe for AI',
+                    radar: [30, 95, 85, 50, 80],
+                    analysis: `
+                        <h4 class="text-2xl font-bold mb-3 text-slate-900">Tempo：务实的法币发卡行</h4>
+                        <p><strong>生态位：</strong>充当 AI 与传统商家之间的桥梁，提供虚拟信用卡基础设施。</p>
+                        <p><strong>核心优势：</strong>落地极快。完全兼容现有的全球电商和 SaaS 支付体系。开发者极其容易理解其商业模式。</p>
+                        <p><strong>明显短板：</strong>受限于传统卡组织（Visa等）的底层架构，无法支持未来可能爆发的“极小额高频”（Micro-transactions）机器互调，手续费结构存在硬伤。合规负担（KYB/KYC）极重。</p>
+                    `
+                },
+                clink: {
+                    name: 'Clink',
+                    tag: '垂直派',
+                    role: 'AI 账单管家',
+                    radar: [40, 85, 90, 40, 75],
+                    analysis: `
+                        <h4 class="text-2xl font-bold mb-3 text-slate-900">Clink：微观订阅流程的优化者</h4>
+                        <p><strong>生态位：</strong>垂直于 Agent 的订阅账单生命周期管理。</p>
+                        <p><strong>核心优势：</strong>切中了长线运行的 Agent 需要管理复杂订阅关系、处理续费和取消的痛点。非常贴合 B2B 场景下的财务对账需求。</p>
+                        <p><strong>趋势判断：</strong>属于功能导向型产品。其功能极有可能被更底层的网络（如 Velobase）或更上层的通用钱包兼并，独立生存空间存在被挤压的风险。</p>
+                    `
+                },
+                sampiom: {
+                    name: 'Sampiom',
+                    tag: '逻辑派',
+                    role: '自主消费大脑',
+                    radar: [50, 50, 60, 95, 60],
+                    analysis: `
+                        <h4 class="text-2xl font-bold mb-3 text-slate-900">Sampiom：决策层的拓荒者</h4>
+                        <p><strong>生态位：</strong>它解决的不是“通道”问题，而是“逻辑”问题——让 AI 根据推理结果自己决定如何花钱。</p>
+                        <p><strong>核心机制：</strong>将支付行为与大模型的 Prompt 和置信度绑定。例如设定条件“仅当基础 API 返回错误时，才花费 0.5 美元调用高级数据源”。</p>
+                        <p><strong>生态关系：</strong>它与底层的支付网关（如 Tempo 或 Velobase）不是直接竞品，而是共生关系。它作为“大脑”发送指令，依赖后者作为“手脚”完成扣款。</p>
+                    `
+                },
+                velobase: {
+                    name: 'Velobase',
+                    tag: '基建派',
+                    role: '大一统路由中间件',
+                    radar: [80, 80, 85, 80, 95],
+                    analysis: `
+                        <h4 class="text-2xl font-bold mb-3 text-slate-900">Velobase：硅基经济的统一接口</h4>
+                        <p><strong>生态位：</strong>致力于成为 Agent 经济的底层路由层，填补“纯链上钱包”与“纯法币网关”之间的断层。</p>
+                        <p><strong>核心逻辑：</strong>采用混合架构。向上对开发者暴露极简 API（类似于 Web2 的体验），向下则动态路由资金。对于大额/传统交易走法币通道，对于极小额机器高频交互走区块链网络（通过链抽象技术）。</p>
+                        <p><strong>机会与风险：</strong>这是最具野心、上限最高的商业模式（垄断基础设施）。但同时面临最高的开发复杂度和极其漫长的“建立网络效应”的 GTM 周期。</p>
+                    `
+                }
+            },
+            matrix: [
+                ['核心技术底层', '智能合约/账户抽象', '传统银行/发卡网络', 'SaaS 订阅 API', '大模型推理逻辑', '链抽象+混合通道路由'],
+                ['微交易(Micro-tx)支持', '极佳 (依赖L2)', '差 (手续费倒挂)', '一般', '依赖底层通道配置', '极佳 (技术底座支撑)'],
+                ['合规负担 (KYC)', '极低 (链上无需许可)', '极高 (需绑定企业)', '高', '低', '中/高 (跨界合规)'],
+                ['典型适用场景', 'DeFi Agent, 链上套利', 'Agent自动购买云服务', 'Agent订阅长期数据源', '复杂多条件自主消费', '跨生态全场景 Agent 开发']
+            ]
+        };
+
+        let currentTimelineId = 'era1';
+        let currentCompetitorId = 'lava';
+        let radarChartInstance = null;
+        let scatterChartInstance = null;
+
+        // 初始化
+        function init() {
+            renderTimelineNav();
+            updateTimelineContent(currentTimelineId);
+            renderCompetitorTabs();
+            updateCompetitorContent(currentCompetitorId);
+            renderMatrix();
+            initScatterChart();
+        }
+
+        // --- 时间线交互 ---
+        function renderTimelineNav() {
+            const navContainer = document.getElementById('timeline-nav');
+            navContainer.innerHTML = db.timeline.map(item => `
+                <div class="timeline-item ${item.id === currentTimelineId ? 'active' : ''}" 
+                     onclick="handleTimelineClick('${item.id}')">
+                    <div class="text-xs font-bold text-teal-600 mb-1 tracking-wider">${item.year}</div>
+                    <div class="text-sm text-slate-900 font-semibold leading-tight">${item.title}</div>
+                </div>
+            `).join('');
+        }
+
+        function handleTimelineClick(id) {
+            currentTimelineId = id;
+            renderTimelineNav();
+            const contentDiv = document.getElementById('timeline-content');
+            contentDiv.style.opacity = '0';
+            setTimeout(() => {
+                updateTimelineContent(id);
+                contentDiv.style.opacity = '1';
+                contentDiv.style.transition = 'opacity 0.3s ease-in-out';
+            }, 200);
+        }
+
+        function updateTimelineContent(id) {
+            const data = db.timeline.find(t => t.id === id);
+            document.getElementById('timeline-content').innerHTML = data.content;
+        }
+
+        // --- 竞品 Tabs 交互 ---
+        function renderCompetitorTabs() {
+            const tabsContainer = document.getElementById('competitor-tabs');
+            tabsContainer.innerHTML = Object.keys(db.competitors).map(key => {
+                const comp = db.competitors[key];
+                return `
+                    <button class="tab-btn px-6 py-4 text-sm font-medium text-slate-600 hover:text-teal-700 transition whitespace-nowrap focus:outline-none ${key === currentCompetitorId ? 'active' : ''}"
+                            onclick="handleCompetitorClick('${key}')">
+                        ${comp.name}
+                        <span class="badge ml-2">${comp.tag}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function handleCompetitorClick(id) {
+            currentCompetitorId = id;
+            renderCompetitorTabs();
+            updateCompetitorContent(id);
+        }
+
+        function updateCompetitorContent(id) {
+            const data = db.competitors[id];
+            
+            const detailsDiv = document.getElementById('competitor-details');
+            detailsDiv.style.opacity = '0';
+            setTimeout(() => {
+                detailsDiv.innerHTML = data.analysis;
+                detailsDiv.style.opacity = '1';
+                detailsDiv.style.transition = 'opacity 0.3s ease-in-out';
+            }, 200);
+
+            const radarData = {
+                labels: ['Crypto Native (加密原生)', 'Fiat Integration (法币融合)', 'Biz Usability (商用易用性)', 'Agent Autonomy (机器自主度)', 'Dev UX (开发者体验)'],
+                datasets: [{
+                    label: data.name + ' 维度评分',
+                    data: data.radar,
+                    backgroundColor: 'rgba(15, 118, 110, 0.2)', // Teal 700
+                    borderColor: 'rgba(15, 118, 110, 1)',
+                    pointBackgroundColor: 'rgba(15, 118, 110, 1)',
+                    pointBorderColor: '#fff',
+                    borderWidth: 2,
+                }]
+            };
+
+            const radarOptions = {
+                responsive: true, maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                        pointLabels: { font: { family: 'sans-serif', size: 12 }, color: '#475569' },
+                        ticks: { display: false, min: 0, max: 100 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.9)', padding: 12 }
+                }
+            };
+
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            if (radarChartInstance) {
+                radarChartInstance.data = radarData;
+                radarChartInstance.update();
+            } else {
+                radarChartInstance = new Chart(ctx, { type: 'radar', data: radarData, options: radarOptions });
+            }
+        }
+
+        // --- 散点图初始化 ---
+        function initScatterChart() {
+            const ctx = document.getElementById('marketScatterChart').getContext('2d');
+            scatterChartInstance = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        { label: 'Lava', data: [{x: 10, y: 30}], backgroundColor: '#64748b', pointRadius: 8 },
+                        { label: 'Tempo', data: [{x: 90, y: 40}], backgroundColor: '#0284c7', pointRadius: 8 },
+                        { label: 'Clink', data: [{x: 85, y: 20}], backgroundColor: '#8b5cf6', pointRadius: 8 },
+                        { label: 'Sampiom', data: [{x: 50, y: 80}], backgroundColor: '#f59e0b', pointRadius: 8 },
+                        { label: 'Velobase', data: [{x: 60, y: 90}], backgroundColor: '#0f766e', pointRadius: 9, pointHoverRadius: 11 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            min: 0, max: 100,
+                            title: { display: true, text: '← 纯 Web3 / 加密原生体系 | 拥抱 Web2 / 强法币桥接体系 →', font: { weight: 'bold' } },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        y: {
+                            min: 0, max: 100,
+                            title: { display: true, text: '终端钱包/垂直功能 (下) | 底层基础设施/逻辑核心 (上)', font: { weight: 'bold' } },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'sans-serif' } } },
+                        tooltip: { callbacks: { label: (context) => context.dataset.label } }
+                    }
+                }
+            });
+        }
+
+        // --- 表格渲染 ---
+        function renderMatrix() {
+            const tbody = document.getElementById('matrix-body');
+            tbody.innerHTML = db.matrix.map(row => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-semibold text-slate-800 border-b bg-slate-50/50">${row[0]}</td>
+                    <td class="p-4 border-b">${row[1]}</td>
+                    <td class="p-4 border-b">${row[2]}</td>
+                    <td class="p-4 border-b">${row[3]}</td>
+                    <td class="p-4 border-b">${row[4]}</td>
+                    <td class="p-4 border-b">${row[5]}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
